@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agbana Coffee Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --espresso:#2B1B12;
+  --roast:#4A2E1F;
+  --roast-2:#5C3A26;
+  --amber:#C98A3E;
+  --amber-dark:#A6702E;
+  --cream:#F2E8D5;
+  --cream-2:#EADFC7;
+  --paper:#FBF6EC;
+  --teal:#3D5A48;
+  --teal-dark:#2C4234;
+  --rust:#A23E2E;
+  --ink:#2B1B12;
+  --muted:#8A7A64;
+  --line:#D8C9A8;
+  --font-display:'Bitter',serif;
+  --font-body:'Work Sans',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --radius:10px;
+  --shadow:0 4px 16px rgba(43,27,18,0.14);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font-body);
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+}
+::selection{background:var(--amber);color:#fff;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+a{color:inherit;}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;}
+.hidden{display:none !important;}
+
+/* ============ HEADER ============ */
+header.topbar{
+  position:sticky;top:0;z-index:40;
+  background:var(--espresso);
+  color:var(--paper);
+  padding:14px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{
+  width:38px;height:38px;border-radius:8px;
+  background:linear-gradient(160deg,var(--amber),var(--amber-dark));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:800;color:var(--espresso);
+  font-size:18px;flex-shrink:0;
+}
+.brand-text{line-height:1.1;}
+.brand-text .name{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:.3px;}
+.brand-text .tag{font-size:10.5px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;font-family:var(--font-mono);}
+.nav-actions{display:flex;align-items:center;gap:10px;}
+.pill-btn{
+  border:1px solid rgba(255,255,255,.25);
+  background:transparent;color:var(--paper);
+  padding:8px 16px;border-radius:100px;font-size:13.5px;font-weight:600;
+  transition:.15s;
+}
+.pill-btn:hover{background:rgba(255,255,255,.1);}
+.pill-btn.solid{background:var(--amber);color:var(--espresso);border-color:var(--amber);}
+.pill-btn.solid:hover{background:var(--amber-dark);}
+.user-chip{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.08);
+  padding:6px 12px 6px 6px;border-radius:100px;font-size:13px;
+}
+.user-chip .dot{width:26px;height:26px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+
+main{max-width:1200px;margin:0 auto;padding:22px 18px 80px;}
+
+/* ============ TABS ============ */
+.tabbar{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:0;}
+.tabbtn{
+  background:transparent;border:none;padding:10px 18px;font-weight:600;font-size:14px;
+  color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;
+  transition:.15s;
+}
+.tabbtn.active{color:var(--roast);border-bottom-color:var(--amber);}
+.tabbtn:hover{color:var(--roast);}
+
+/* ============ CUSTOMER MENU ============ */
+.customer-layout{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start;}
+@media(max-width:880px){.customer-layout{grid-template-columns:1fr;}}
+
+.hero-strip{
+  background:var(--roast);color:var(--paper);border-radius:14px;
+  padding:22px 26px;margin-bottom:18px;position:relative;overflow:hidden;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.hero-strip::after{
+  content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+  border-radius:50%;background:radial-gradient(circle,var(--amber) 0%,transparent 70%);opacity:.35;
+}
+.hero-strip h1{font-size:26px;color:var(--paper);}
+.hero-strip p{margin:6px 0 0;font-size:13.5px;color:var(--cream-2);max-width:440px;}
+.clock-badge{
+  font-family:var(--font-mono);background:var(--espresso);border:1px solid var(--amber);
+  color:var(--amber);padding:10px 16px;border-radius:8px;font-size:13px;text-align:center;z-index:1;
+}
+.clock-badge b{display:block;font-size:20px;letter-spacing:1px;}
+
+.filter-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
+.search-box{
+  flex:1;min-width:180px;background:var(--paper);border:1px solid var(--line);border-radius:100px;
+  padding:10px 16px;font-size:14px;
+}
+.cat-chip{
+  background:var(--paper);border:1px solid var(--line);padding:8px 14px;border-radius:100px;
+  font-size:13px;font-weight:600;color:var(--roast);
+}
+.cat-chip.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.menu-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);
+  position:relative;
+}
+.menu-card .img-wrap{height:120px;background:var(--cream-2);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.menu-card .img-wrap img{width:100%;height:100%;object-fit:cover;}
+.menu-card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1;}
+.menu-card .cat-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--teal);font-weight:700;font-family:var(--font-mono);}
+.menu-card h3{font-size:15.5px;line-height:1.25;}
+.menu-card .desc{font-size:12px;color:var(--muted);flex:1;}
+.menu-card .price{font-family:var(--font-mono);font-weight:700;color:var(--roast);font-size:15px;}
+.menu-card .addbtn{
+  background:var(--amber);color:var(--espresso);border:none;padding:8px;border-radius:8px;
+  font-weight:700;font-size:13px;margin-top:4px;
+}
+.menu-card .addbtn:hover{background:var(--amber-dark);}
+.menu-card.unavailable{opacity:.55;}
+.menu-card .soldout{position:absolute;top:8px;right:8px;background:var(--rust);color:#fff;font-size:10px;padding:3px 8px;border-radius:100px;font-weight:700;}
+
+/* ============ CART / SIDE PANEL ============ */
+.side-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);position:sticky;top:90px;
+}
+.side-card h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);}
+.cart-item:last-child{border-bottom:none;}
+.cart-item .ci-name{font-size:13px;font-weight:600;}
+.cart-item .ci-price{font-size:11.5px;color:var(--muted);font-family:var(--font-mono);}
+.qty-ctrl{display:flex;align-items:center;gap:6px;}
+.qty-ctrl button{width:24px;height:24px;border:1px solid var(--line);background:#fff;border-radius:6px;font-weight:700;}
+.qty-ctrl span{min-width:18px;text-align:center;font-family:var(--font-mono);font-size:13px;}
+.remove-x{background:none;border:none;color:var(--rust);font-size:16px;padding:0 4px;}
+.cart-empty{color:var(--muted);font-size:13px;text-align:center;padding:20px 0;}
+.totals-row{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;}
+.totals-row.grand{font-weight:800;font-size:16px;color:var(--roast);border-top:2px solid var(--line);margin-top:8px;padding-top:10px;font-family:var(--font-mono);}
+.btn-block{width:100%;padding:12px;border:none;border-radius:8px;font-weight:700;font-size:14.5px;margin-top:10px;}
+.btn-primary{background:var(--teal);color:#fff;}
+.btn-primary:hover{background:var(--teal-dark);}
+.btn-primary:disabled{background:var(--muted);cursor:not-allowed;}
+.btn-secondary{background:transparent;border:1px solid var(--line);color:var(--roast);}
+
+/* ============ LOGIN ============ */
+.login-wrap{max-width:380px;margin:40px auto;background:var(--paper);border:1px solid var(--line);
+  border-radius:14px;padding:28px;box-shadow:var(--shadow);}
+.login-wrap h2{text-align:center;margin-bottom:4px;}
+.login-wrap .sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px;}
+.role-toggle{display:flex;background:var(--cream-2);border-radius:100px;padding:4px;margin-bottom:18px;}
+.role-toggle button{flex:1;border:none;background:transparent;padding:9px;border-radius:100px;font-weight:700;font-size:13px;color:var(--muted);}
+.role-toggle button.active{background:var(--espresso);color:var(--amber);}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--roast);margin-bottom:5px;}
+.field input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;letter-spacing:1px;}
+.field .hint{font-size:11px;color:var(--muted);margin-top:4px;}
+.login-err{background:#F8DEDA;color:var(--rust);font-size:12.5px;padding:8px 10px;border-radius:6px;margin-bottom:12px;display:none;}
+
+/* ============ DASHBOARD GENERIC ============ */
+.dash-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.dash-header h2{font-size:22px;}
+.dash-header .role-tag{font-family:var(--font-mono);font-size:11px;background:var(--teal);color:#fff;padding:4px 10px;border-radius:100px;text-transform:uppercase;letter-spacing:1px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow);}
+.stat-card .label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;}
+.stat-card .value{font-family:var(--font-mono);font-size:22px;font-weight:700;color:var(--roast);margin-top:4px;}
+
+.card-panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px;}
+.card-panel h3{font-size:16px;margin-bottom:12px;}
+
+table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+table.data-table th{text-align:left;padding:9px 10px;background:var(--cream-2);color:var(--roast);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;}
+table.data-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+table.data-table tr:last-child td{border-bottom:none;}
+.badge{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:100px;text-transform:uppercase;letter-spacing:.4px;font-family:var(--font-mono);}
+.badge.pending{background:#FCE9C8;color:#8A5A0A;}
+.badge.done{background:#DCEBE1;color:var(--teal-dark);}
+.btn-mini{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;color:var(--roast);}
+.btn-mini:hover{background:var(--cream-2);}
+.btn-mini.danger{color:var(--rust);border-color:#EBC3BB;}
+.btn-mini.primary{background:var(--teal);color:#fff;border-color:var(--teal);}
+.btn-mini.primary:hover{background:var(--teal-dark);}
+.empty-note{color:var(--muted);font-size:13px;padding:16px 0;text-align:center;}
+
+/* ============ MODAL ============ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(43,27,18,.55);z-index:100;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.modal-box{background:var(--paper);border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;
+  padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative;}
+.modal-box h3{font-size:18px;margin-bottom:14px;}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;font-size:20px;color:var(--muted);}
+.form-row{margin-bottom:12px;}
+.form-row label{display:block;font-size:12.5px;font-weight:600;color:var(--roast);margin-bottom:5px;}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;}
+.form-row textarea{resize:vertical;min-height:60px;}
+.form-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.img-preview{width:100%;height:110px;border-radius:8px;background:var(--cream-2);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px;border:1px dashed var(--line);}
+.img-preview img{width:100%;height:100%;object-fit:cover;}
+.modal-actions{display:flex;gap:10px;margin-top:16px;}
+.modal-actions button{flex:1;}
+
+/* ============ ORDER PROCESS PANEL ============ */
+.op-item-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);gap:8px;}
+.op-item-row .nm{font-size:13.5px;font-weight:600;}
+.op-item-row .pr{font-size:11.5px;color:var(--muted);font-family:var(--font-mono);}
+.discount-row{display:flex;gap:8px;align-items:flex-end;margin-top:6px;}
+.discount-row .form-row{flex:1;margin-bottom:0;}
+.quick-add-search{position:relative;margin-bottom:10px;}
+.quick-add-list{border:1px solid var(--line);border-radius:8px;max-height:160px;overflow-y:auto;background:#fff;}
+.quick-add-list .qa-item{display:flex;justify-content:space-between;padding:8px 10px;font-size:13px;border-bottom:1px solid var(--line);}
+.quick-add-list .qa-item:last-child{border-bottom:none;}
+.quick-add-list .qa-item button{background:var(--amber);color:var(--espresso);border:none;padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:700;}
+
+/* ============ RECEIPT ============ */
+.receipt-pre{
+  font-family:var(--font-mono);font-size:12.5px;line-height:1.55;white-space:pre;
+  background:#fff;border:1px solid var(--line);padding:16px 14px;border-radius:4px;
+  max-width:320px;margin:0 auto;
+  clip-path:polygon(0 0,100% 0,100% 98%,95% 100%,90% 98%,85% 100%,80% 98%,75% 100%,70% 98%,65% 100%,60% 98%,55% 100%,50% 98%,45% 100%,40% 98%,35% 100%,30% 98%,25% 100%,20% 98%,15% 100%,10% 98%,5% 100%,0 98%);
+  padding-bottom:26px;
+  overflow-x:auto;
+}
+.receipt-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.receipt-actions button{flex:1;min-width:100px;}
+
+/* ============ TOAST ============ */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--espresso);color:var(--paper);
+  padding:11px 22px;border-radius:100px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);z-index:200;
+  opacity:0;pointer-events:none;transition:.25s;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+footer.site-footer{text-align:center;padding:26px;color:var(--muted);font-size:12px;font-family:var(--font-mono);}
+
+@media(max-width:600px){
+  .form-2col{grid-template-columns:1fr;}
+  header.topbar{padding:12px 14px;}
+  .hero-strip h1{font-size:21px;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">AC</div>
+    <div class="brand-text">
+      <div class="name">Agbana Coffee Co.</div>
+      <div class="tag">Coffee &middot; Taste &middot; Quality</div>
+    </div>
+  </div>
+  <div class="nav-actions" id="navActions"></div>
+</header>
+
+<main id="app"></main>
+
+<footer class="site-footer">Agbana Coffee Co. &mdash; Sistem Kasir &amp; Menu Digital</footer>
+
+<div id="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ======================= STATE ======================= */
+const USERS = [
+  {username:'owner', password:'12345', role:'owner', name:'Owner'},
+  {username:'kasir', password:'54321', role:'kasir', name:'Kasir'}
+];
+
+function svgPlaceholder(label,color){
+  const c = color || '#4A2E1F';
+  const initial = (label||'?').trim().charAt(0).toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="300" height="220" fill="${c}"/><text x="150" y="130" font-size="80" font-family="Georgia,serif" fill="#F2E8D5" text-anchor="middle" opacity="0.85">${initial}</text></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+const CAT_COLORS = {'Kopi':'#4A2E1F','Non-Kopi':'#3D5A48','Makanan':'#A6702E','Snack':'#5C3A26'};
+
+let state = {
+  categories:['Kopi','Non-Kopi','Makanan','Snack'],
+  menu:[
+    {id:'m1',name:'Kopi Susu Gula Aren',price:18000,category:'Kopi',desc:'Espresso, susu segar, gula aren asli.',image:'',available:true},
+    {id:'m2',name:'Americano',price:15000,category:'Kopi',desc:'Espresso murni dengan air panas.',image:'',available:true},
+    {id:'m3',name:'Cappuccino',price:20000,category:'Kopi',desc:'Espresso, susu, dan foam lembut.',image:'',available:true},
+    {id:'m4',name:'Matcha Latte',price:22000,category:'Non-Kopi',desc:'Matcha premium dengan susu segar.',image:'',available:true},
+    {id:'m5',name:'Chocolate Latte',price:21000,category:'Non-Kopi',desc:'Coklat premium, creamy dan manis pas.',image:'',available:true},
+    {id:'m6',name:'Roti Bakar Coklat Keju',price:16000,category:'Makanan',desc:'Roti panggang isi coklat & keju leleh.',image:'',available:true},
+    {id:'m7',name:'Nasi Goreng Kampung',price:25000,category:'Makanan',desc:'Nasi goreng pedas khas rumahan.',image:'',available:true},
+    {id:'m8',name:'Kentang Goreng',price:14000,category:'Snack',desc:'Renyah, disajikan dengan saus pilihan.',image:'',available:true},
+    {id:'m9',name:'Croissant Butter',price:17000,category:'Snack',desc:'Croissant butter panggang segar tiap hari.',image:'',available:false}
+  ],
+  orders:[],
+  orderCounter:1,
+  currentUser:null,
+  cart:[], // customer cart
+  posCart:[], // kasir manual order cart
+  posDiscount:{type:'percent',value:0},
+  processingOrderId:null,
+  processDiscount:{type:'percent',value:0},
+  currentView:'customer',
+  kasirTab:'masuk',
+  ownerTab:'menu',
+  editingMenuId:null,
+  reportFrom:'',
+  reportTo:'',
+  lastReceipt:null,
+  currentShift:'Pagi',
+  customerNameInput:'',
+  posCustomerName:'',
+  ownerRekapFrom:'',
+  ownerRekapTo:'',
+  kasirNameOverride:'',
+  customerOrderType:'Dine In',
+  posOrderType:'Dine In',
+  posPaymentMethod:'Tunai',
+  processOrderType:'Dine In',
+  processPaymentMethod:'Tunai',
+  settings:{ openTime:'09:00', closeTime:'17:00', wifiName:'', wifiPassword:'', contactInfo:'' }
+};
+const SHIFTS = ['Pagi','Siang','Malam'];
+const ORDER_TYPES = ['Dine In','Take Away'];
+const PAYMENT_METHODS = ['Tunai','Non-Tunai'];
+
+/* ======================= FIRESTORE SYNC ======================= */
+/* CARA MENGAKTIFKAN SINKRONISASI KE SEMUA PERANGKAT (customer / kasir / owner):
+   1. Buka https://console.firebase.google.com -> buat/pilih project -> buat Firestore Database.
+   2. Project settings (ikon gerigi) -> General -> scroll ke "Your apps" -> tambah Web App (</>) jika belum ada.
+   3. Salin object firebaseConfig yang muncul, lalu tempel menggantikan object di bawah ini.
+   4. Simpan & buka ulang file ini (bisa online-kan lewat hosting apa saja). Semua perangkat yang
+      membuka file ini dengan config yang SAMA akan otomatis sinkron real-time lewat Firestore.
+   Selama config di bawah masih placeholder, aplikasi tetap jalan normal tapi HANYA di memori
+   perangkat itu sendiri (tidak sinkron ke perangkat lain). */
+const firebaseConfig = {
+  apiKey: "GANTI_DENGAN_API_KEY",
+  authDomain: "GANTI_DENGAN_PROJECT_ID.firebaseapp.com",
+  projectId: "GANTI_DENGAN_PROJECT_ID",
+  storageBucket: "GANTI_DENGAN_PROJECT_ID.appspot.com",
+  messagingSenderId: "GANTI_DENGAN_SENDER_ID",
+  appId: "GANTI_DENGAN_APP_ID"
+};
+
+let db = null;
+let firestoreReady = false;
+
+function firestoreConfigured(){
+  return firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('GANTI_DENGAN');
+}
+
+/* Skip a full re-render triggered by incoming sync data while a modal
+   (proses pesanan / form menu / struk) is open, so we don't wipe out
+   whatever the kasir/owner is mid-way through typing or editing. */
+function safeRerender(){
+  const modalRoot = document.getElementById('modalRoot');
+  if(modalRoot && modalRoot.innerHTML.trim()!==''){ return; }
+  render();
+}
+
+function persistMeta(){
+  if(!firestoreReady) return;
+  db.collection('meta').doc('store').set({
+    categories: state.categories,
+    settings: state.settings
+  }, {merge:true}).catch(err=>{ console.error('Gagal menyimpan pengaturan:', err); toast('Gagal sinkron pengaturan ke server'); });
+}
+
+async function nextOrderId(){
+  if(!firestoreReady){
+    const id = 'AG-' + String(state.orderCounter).padStart(4,'0');
+    state.orderCounter++;
+    return id;
+  }
+  const counterRef = db.collection('meta').doc('counter');
+  const value = await db.runTransaction(async (t)=>{
+    const snap = await t.get(counterRef);
+    const current = (snap.exists && snap.data().value) ? snap.data().value : 1;
+    t.set(counterRef, {value: current+1}, {merge:true});
+    return current;
+  });
+  return 'AG-' + String(value).padStart(4,'0');
+}
+
+async function initFirestoreSync(){
+  if(!firestoreConfigured()){
+    toast('Mode lokal: isi firebaseConfig di kode agar data sinkron ke kasir & owner lain');
+    return;
+  }
+  try{
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    firestoreReady = true;
+
+    // Seed data awal ke Firestore hanya jika database masih kosong,
+    // supaya semua perangkat mulai dari data yang sama.
+    const storeRef = db.collection('meta').doc('store');
+    const storeSnap = await storeRef.get();
+    if(!storeSnap.exists){
+      await storeRef.set({categories: state.categories, settings: state.settings});
+    }
+    const counterRef = db.collection('meta').doc('counter');
+    const counterSnap = await counterRef.get();
+    if(!counterSnap.exists){
+      await counterRef.set({value: state.orderCounter||1});
+    }
+    const menuSnap = await db.collection('menu').get();
+    if(menuSnap.empty && state.menu.length>0){
+      const batch = db.batch();
+      state.menu.forEach(m=> batch.set(db.collection('menu').doc(m.id), m));
+      await batch.commit();
+    }
+
+    // Dengarkan perubahan real-time dari perangkat lain (customer/kasir/owner).
+    db.collection('orders').onSnapshot(snap=>{
+      const list = [];
+      snap.forEach(doc=>{
+        if(doc.id===state.processingOrderId){
+          // Sedang diproses di modal lokal: pertahankan versi lokal
+          // supaya perubahan yang belum disimpan tidak hilang.
+          const existing = state.orders.find(o=>o.id===doc.id);
+          if(existing){ list.push(existing); return; }
+        }
+        list.push(doc.data());
+      });
+      list.sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+      state.orders = list;
+      safeRerender();
+    }, err=>console.error('Sync orders error:', err));
+
+    db.collection('menu').onSnapshot(snap=>{
+      const list = [];
+      snap.forEach(doc=> list.push(doc.data()));
+      if(list.length>0) state.menu = list;
+      safeRerender();
+    }, err=>console.error('Sync menu error:', err));
+
+    storeRef.onSnapshot(doc=>{
+      if(!doc.exists) return;
+      const d = doc.data();
+      if(d.categories) state.categories = d.categories;
+      if(d.settings) state.settings = {...state.settings, ...d.settings};
+      safeRerender();
+    }, err=>console.error('Sync meta error:', err));
+
+  }catch(err){
+    console.error('Firestore init error:', err);
+    toast('Gagal terhubung ke Firestore, cek firebaseConfig');
+  }
+}
+
+/* ======================= UTIL ======================= */
+function rupiah(n){
+  n = Math.round(n||0);
+  return 'Rp' + n.toLocaleString('id-ID');
+}
+function fmtDate(d){
+  const dt = new Date(d);
+  const pad = x=> String(x).padStart(2,'0');
+  return `${pad(dt.getDate())}/${pad(dt.getMonth()+1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove('show'),2200);
+}
+function findMenu(id){ return state.menu.find(m=>m.id===id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* Preserves focus + cursor position of the currently focused input/select
+   across a full innerHTML re-render. Needed because inputs like the
+   discount field live inside blocks that get fully rebuilt on every
+   keystroke (to recompute totals), which would otherwise steal focus
+   after each character typed. */
+function keepFocus(renderFn){
+  const active = document.activeElement;
+  const id = active && active.id;
+  let selStart=null, selEnd=null;
+  if(active && typeof active.selectionStart === 'number'){
+    selStart = active.selectionStart; selEnd = active.selectionEnd;
+  }
+  renderFn();
+  if(id){
+    const el = document.getElementById(id);
+    if(el){
+      el.focus();
+      if(selStart!==null && el.setSelectionRange){
+        try{ el.setSelectionRange(selStart, selEnd); }catch(e){}
+      }
+    }
+  }
+}
+
+/* ======================= RENDER: HEADER ACTIONS ======================= */
+function renderNav(){
+  const el = document.getElementById('navActions');
+  if(state.currentUser){
+    el.innerHTML = `
+      <div class="user-chip">
+        <div class="dot">${esc(state.currentUser.name.charAt(0))}</div>
+        <span>${esc(state.currentUser.name)} &middot; ${esc(state.currentUser.role)}</span>
+      </div>
+      <button class="pill-btn" onclick="goHome()">Menu</button>
+      <button class="pill-btn" onclick="logout()">Keluar</button>
+    `;
+  } else {
+    el.innerHTML = `
+      <button class="pill-btn solid" onclick="showLogin()">Login Staff</button>
+    `;
+  }
+}
+function goHome(){
+  if(state.currentUser && state.currentUser.role==='owner'){ setView('owner'); }
+  else if(state.currentUser && state.currentUser.role==='kasir'){ setView('kasir'); }
+  else { setView('customer'); }
+}
+
+/* ======================= VIEW ROUTER ======================= */
+function setView(v){
+  state.currentView = v;
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showLogin(){ setView('login'); }
+function render(){
+  renderNav();
+  const app = document.getElementById('app');
+  if(state.currentView==='customer') app.innerHTML = viewCustomer();
+  else if(state.currentView==='login') app.innerHTML = viewLogin();
+  else if(state.currentView==='kasir') app.innerHTML = viewKasir();
+  else if(state.currentView==='owner') app.innerHTML = viewOwner();
+  afterRender();
+}
+function afterRender(){
+  if(state.currentView==='customer'){ renderMenuGrid(); renderCustomerCart(); }
+  if(state.currentView==='kasir'){ renderKasirBody(); }
+  if(state.currentView==='owner'){ renderOwnerBody(); }
+}
+
+/* ======================= CUSTOMER VIEW ======================= */
+let customerFilter = {cat:'all', q:''};
+function viewCustomer(){
+  return `
+  <div class="hero-strip">
+    <div>
+      <h1>Selamat Datang di Agbana Coffee Co.</h1>
+      <p>Buka setiap hari pukul ${esc(state.settings.openTime)} hingga ${esc(state.settings.closeTime)}, menghadirkan kopi terbaik untuk Anda. Pilih menu, buat pesanan, lalu tunjukkan struk ke kasir.</p>
+    </div>
+    <div class="clock-badge">JAM BUKA<b>${esc(state.settings.openTime)}&ndash;${esc(state.settings.closeTime)}</b></div>
+  </div>
+  <div class="customer-layout">
+    <div>
+      <div class="filter-row" id="filterRow"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+      <div class="pagination-row" id="menuPagination"></div>
+    </div>
+    <div class="side-card">
+      <h3>&#128722; Pesanan Anda</h3>
+      <div id="cartBody"></div>
+    </div>
+  </div>`;
+}
+function renderFilterRow(){
+  const row = document.getElementById('filterRow');
+  if(!row) return;
+  let html = `<input class="search-box" placeholder="Cari menu..." oninput="onSearchInput(this.value)" value="${esc(customerFilter.q)}">`;
+  html += `<button class="cat-chip ${customerFilter.cat==='all'?'active':''}" onclick="setCatFilter('all')">Semua</button>`;
+  state.categories.forEach(c=>{
+    html += `<button class="cat-chip ${customerFilter.cat===c?'active':''}" onclick="setCatFilter('${esc(c)}')">${esc(c)}</button>`;
+  });
+  row.innerHTML = html;
+}
+function onSearchInput(v){ customerFilter.q = v; renderMenuGrid(); }
+function setCatFilter(c){ customerFilter.cat = c; renderMenuGrid(); }
+function renderMenuGrid(){
+  renderFilterRow();
+  const grid = document.getElementById('menuGrid');
+  if(!grid) return;
+  let items = state.menu.filter(m=>{
+    const matchCat = customerFilter.cat==='all' || m.category===customerFilter.cat;
+    const matchQ = m.name.toLowerCase().includes(customerFilter.q.toLowerCase());
+    return matchCat && matchQ;
+  });
+  if(items.length===0){ grid.innerHTML = `<div class="empty-note">Menu tidak ditemukan.</div>`; return; }
+  grid.innerHTML = items.map(m=>`
+    <div class="menu-card ${!m.available?'unavailable':''}">
+      ${!m.available?'<div class="soldout">Habis</div>':''}
+      <div class="img-wrap"><img src="${m.image || svgPlaceholder(m.name, CAT_COLORS[m.category])}" alt="${esc(m.name)}"></div>
+      <div class="body">
+        <span class="cat-label">${esc(m.category)}</span>
+        <h3>${esc(m.name)}</h3>
+        <div class="desc">${esc(m.desc||'')}</div>
+        <div class="price">${rupiah(m.price)}</div>
+        <button class="addbtn" ${!m.available?'disabled':''} onclick="addToCart('${m.id}')">${m.available?'+ Tambah':'Habis'}</button>
+      </div>
+    </div>
+  `).join('');
+}
+function addToCart(id){
+  const existing = state.cart.find(c=>c.id===id);
+  if(existing) existing.qty++;
+  else state.cart.push({id, qty:1});
+  renderCustomerCart();
+  toast('Ditambahkan ke pesanan');
+}
+function cartLines(cartArr){
+  return cartArr.map(c=>{
+    const m = findMenu(c.id);
+    return {id:c.id, name:m.name, price:m.price, qty:c.qty};
+  });
+}
+function cartSubtotal(cartArr){
+  return cartLines(cartArr).reduce((s,l)=>s+l.price*l.qty,0);
+}
+function renderCustomerCart(){
+  const body = document.getElementById('cartBody');
+  if(!body) return;
+  if(state.cart.length===0){
+    body.innerHTML = `<div class="cart-empty">Belum ada menu dipilih.<br>Klik "+ Tambah" pada menu.</div>`;
+    return;
+  }
+  const lines = cartLines(state.cart);
+  const subtotal = cartSubtotal(state.cart);
+  body.innerHTML = lines.map(l=>`
+    <div class="cart-item">
+      <div>
+        <div class="ci-name">${esc(l.name)}</div>
+        <div class="ci-price">${rupiah(l.price)} / pcs</div>
+      </div>
+      <div class="qty-ctrl">
+        <button onclick="changeCartQty('${l.id}',-1)">&minus;</button>
+        <span>${l.qty}</span>
+        <button onclick="changeCartQty('${l.id}',1)">+</button>
+        <button class="remove-x" onclick="removeFromCart('${l.id}')">&times;</button>
+      </div>
+    </div>
+  `).join('') + `
+    <div class="form-row" style="margin-top:10px;">
+      <label>Nama Pelanggan</label>
+      <input id="customerNameField" placeholder="Tulis nama Anda" value="${esc(state.customerNameInput)}" oninput="onCustomerNameInput(this.value)">
+    </div>
+    <div class="form-row">
+      <label>Tipe Pesanan</label>
+      <select onchange="onCustomerOrderTypeChange(this.value)">
+        ${ORDER_TYPES.map(t=>`<option value="${t}" ${state.customerOrderType===t?'selected':''}>${t==='Dine In'?'Dine In (Makan di Tempat)':'Take Away (Bawa Pulang)'}</option>`).join('')}
+      </select>
+    </div>
+    <div class="totals-row grand"><span>Total</span><span>${rupiah(subtotal)}</span></div>
+    <button class="btn-block btn-primary" onclick="placeCustomerOrder()">Buat Pesanan &amp; Cetak Struk</button>
+    <button class="btn-block btn-secondary" onclick="clearCustomerCart()">Kosongkan</button>
+  `;
+}
+function onCustomerNameInput(v){ state.customerNameInput = v; }
+function onCustomerOrderTypeChange(v){ state.customerOrderType = v; }
+function changeCartQty(id,delta){
+  const item = state.cart.find(c=>c.id===id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty<=0) state.cart = state.cart.filter(c=>c.id!==id);
+  renderCustomerCart();
+}
+function removeFromCart(id){ state.cart = state.cart.filter(c=>c.id!==id); renderCustomerCart(); }
+function clearCustomerCart(){ state.cart=[]; renderCustomerCart(); }
+
+async function placeCustomerOrder(){
+  if(state.cart.length===0) return;
+  const lines = cartLines(state.cart);
+  const subtotal = cartSubtotal(state.cart);
+  const order = {
+    id: await nextOrderId(),
+    status:'pending',
+    source:'customer',
+    items: lines,
+    discount:{type:'percent',value:0},
+    subtotal, discountAmount:0, total:subtotal,
+    createdAt: new Date().toISOString(),
+    processedBy:null,
+    paymentMethod:null,
+    customerName: state.customerNameInput.trim() || '-',
+    orderType: state.customerOrderType,
+    shift:null
+  };
+  state.orders.unshift(order);
+  state.cart = [];
+  state.customerNameInput = '';
+  state.customerOrderType = 'Dine In';
+  renderCustomerCart();
+  showReceipt(order.id,'pesanan');
+  toast('Pesanan dibuat: ' + order.id);
+  if(firestoreReady){
+    db.collection('orders').doc(order.id).set(order).catch(err=>{ console.error(err); toast('Gagal sinkron pesanan ke server'); });
+  }
+}
+
+/* ======================= LOGIN ======================= */
+let loginRole = 'kasir';
+let loginError = '';
+function viewLogin(){
+  return `
+  <div class="login-wrap">
+    <h2>Login Staff</h2>
+    <div class="sub">Masuk sebagai Kasir atau Owner</div>
+    <div class="role-toggle">
+      <button class="${loginRole==='kasir'?'active':''}" onclick="setLoginRole('kasir')">Kasir</button>
+      <button class="${loginRole==='owner'?'active':''}" onclick="setLoginRole('owner')">Owner</button>
+    </div>
+    <div class="login-err" id="loginErr" style="${loginError?'display:block':''}">${esc(loginError)}</div>
+    <div class="field">
+      <label>Username</label>
+      <input id="loginUser" placeholder="">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="loginPass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;">
+    </div>
+    <button class="btn-block btn-primary" onclick="doLogin()">Masuk sebagai ${loginRole==='kasir'?'Kasir':'Owner'}</button>
+    <button class="btn-block btn-secondary" onclick="setView('customer')">Kembali ke Menu</button>
+  </div>`;
+}
+function setLoginRole(r){ loginRole=r; loginError=''; render(); }
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  const found = USERS.find(x=>x.username===u && x.password===p && x.role===loginRole);
+  if(!found){
+    loginError = 'Username atau password salah untuk peran ini.';
+    render();
+    return;
+  }
+  state.currentUser = found;
+  state.kasirNameOverride = found.name;
+  loginError='';
+  toast('Selamat datang, ' + found.name);
+  setView(found.role);
+}
+function logout(){
+  state.currentUser = null;
+  toast('Berhasil keluar');
+  setView('customer');
+}
+
+/* ======================= KASIR VIEW ======================= */
+function guard(role){
+  if(!state.currentUser || state.currentUser.role!==role){
+    setView('login');
+    return false;
+  }
+  return true;
+}
+function viewKasir(){
+  if(!guard('kasir')) return '';
+  const pendingCount = state.orders.filter(o=>o.status==='pending').length;
+  const doneToday = state.orders.filter(o=>o.status==='selesai').length;
+  const omzet = state.orders.filter(o=>o.status==='selesai').reduce((s,o)=>s+o.total,0);
+  return `
+  <div class="dash-header">
+    <h2>Dashboard Kasir</h2>
+    <span class="role-tag">${esc(state.currentUser.name)}</span>
+  </div>
+  <div class="card-panel" style="padding:12px 16px;margin-bottom:16px;">
+    <div class="form-2col" style="align-items:center;">
+      <div class="form-row" style="margin-bottom:0;">
+        <label>Nama Kasir (bisa diubah manual)</label>
+        <input id="kasirNameField" value="${esc(state.kasirNameOverride)}" placeholder="Nama kasir bertugas" oninput="updateKasirName(this.value)">
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <label>Shift Saat Ini</label>
+        <select onchange="setShift(this.value)">
+          ${SHIFTS.map(s=>`<option value="${s}" ${state.currentShift===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="label">Pesanan Masuk</div><div class="value">${pendingCount}</div></div>
+    <div class="stat-card"><div class="label">Transaksi Selesai</div><div class="value">${doneToday}</div></div>
+    <div class="stat-card"><div class="label">Total Omzet</div><div class="value">${rupiah(omzet)}</div></div>
+  </div>
+  <div class="tabbar">
+    <button class="tabbtn ${state.kasirTab==='masuk'?'active':''}" onclick="setKasirTab('masuk')">Pesanan Masuk</button>
+    <button class="tabbtn ${state.kasirTab==='baru'?'active':''}" onclick="setKasirTab('baru')">Buat Pesanan Baru</button>
+    <button class="tabbtn ${state.kasirTab==='riwayat'?'active':''}" onclick="setKasirTab('riwayat')">Riwayat Transaksi</button>
+  </div>
+  <div id="kasirBody"></div>
+  `;
+}
+function setKasirTab(t){ state.kasirTab=t; render(); }
+function setShift(v){ state.currentShift=v; toast('Shift diatur: ' + v); render(); }
+function updateKasirName(v){ state.kasirNameOverride = v; }
+function activeKasirName(){ return (state.kasirNameOverride||'').trim() || state.currentUser.name; }
+function renderKasirBody(){
+  const el = document.getElementById('kasirBody');
+  if(!el) return;
+  if(state.kasirTab==='masuk') el.innerHTML = renderKasirMasuk();
+  else if(state.kasirTab==='baru') el.innerHTML = renderKasirBaru();
+  else el.innerHTML = renderKasirRiwayat();
+  if(state.kasirTab==='baru') renderPosCart();
+}
+function renderKasirMasuk(){
+  const pending = state.orders.filter(o=>o.status==='pending');
+  if(pending.length===0) return `<div class="card-panel"><div class="empty-note">Belum ada pesanan masuk dari pelanggan.</div></div>`;
+  return `<div class="card-panel"><h3>Pesanan Menunggu Diproses</h3>
+    <table class="data-table"><thead><tr><th>No. Order</th><th>Waktu</th><th>Pelanggan</th><th>Item</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+    ${pending.map(o=>`
+      <tr>
+        <td>${o.id}</td>
+        <td>${fmtDate(o.createdAt)}</td>
+        <td>${esc(o.customerName||'-')}</td>
+        <td>${o.items.length} jenis</td>
+        <td>${rupiah(o.total)}</td>
+        <td><span class="badge pending">Menunggu</span></td>
+        <td>
+          <button class="btn-mini primary" onclick="openProcessOrder('${o.id}')">Proses</button>
+          <button class="btn-mini danger" onclick="deleteOrder('${o.id}')">Hapus</button>
+        </td>
+      </tr>
+    `).join('')}
+    </tbody></table>
+  </div>`;
+}
+function renderKasirRiwayat(){
+  const done = state.orders.filter(o=>o.status==='selesai');
+  if(done.length===0) return `<div class="card-panel"><div class="empty-note">Belum ada transaksi selesai.</div></div>`;
+  return `<div class="card-panel"><h3>Riwayat Transaksi</h3>
+    <table class="data-table"><thead><tr><th>No. Order</th><th>Waktu</th><th>Pelanggan</th><th>Tipe</th><th>Bayar</th><th>Kasir</th><th>Shift</th><th>Diskon</th><th>Total</th><th></th></tr></thead><tbody>
+    ${done.map(o=>`
+      <tr>
+        <td>${o.id}</td>
+        <td>${fmtDate(o.createdAt)}</td>
+        <td>${esc(o.customerName||'-')}</td>
+        <td>${esc(o.orderType||'-')}</td>
+        <td>${esc(o.paymentMethod||'-')}</td>
+        <td>${esc(o.processedBy||'-')}</td>
+        <td>${esc(o.shift||'-')}</td>
+        <td>${o.discountAmount>0?rupiah(o.discountAmount):'-'}</td>
+        <td>${rupiah(o.total)}</td>
+        <td>
+          <button class="btn-mini" onclick="openProcessOrder('${o.id}')">Edit</button>
+          <button class="btn-mini" onclick="showReceipt('${o.id}','pembayaran')">Cetak Ulang</button>
+          <button class="btn-mini danger" onclick="deleteOrder('${o.id}')">Hapus</button>
+        </td>
+      </tr>
+    `).join('')}
+    </tbody></table>
+  </div>`;
+}
+function deleteOrder(id){
+  if(!confirm('Yakin ingin menghapus pesanan/transaksi ini? Data tidak bisa dikembalikan.')) return;
+  state.orders = state.orders.filter(o=>o.id!==id);
+  render();
+  toast('Pesanan dihapus');
+  if(firestoreReady){
+    db.collection('orders').doc(id).delete().catch(err=>console.error(err));
+  }
+}
+
+/* --- Process existing pending order --- */
+function openProcessOrder(orderId){
+  state.processingOrderId = orderId;
+  const o = state.orders.find(x=>x.id===orderId);
+  state.processDiscount = {...o.discount};
+  state.processOrderType = o.orderType || 'Dine In';
+  state.processPaymentMethod = o.paymentMethod || 'Tunai';
+  state.processCustomerName = o.customerName || '';
+  renderProcessModal();
+}
+function renderProcessModal(){
+  const o = state.orders.find(x=>x.id===state.processingOrderId);
+  if(!o) return;
+  const isDone = o.status==='selesai';
+  const subtotal = o.items.reduce((s,l)=>s+l.price*l.qty,0);
+  const discAmt = calcDiscount(subtotal, state.processDiscount);
+  const total = Math.max(subtotal-discAmt,0);
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="modal-overlay" onclick="if(event.target===this) closeProcessModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeProcessModal()">&times;</button>
+      <h3>${isDone?'Edit Transaksi':'Proses Pesanan'} ${o.id}</h3>
+      <div class="form-row">
+        <label>Nama Pelanggan</label>
+        <input id="processCustomerName" value="${esc(state.processCustomerName)}" placeholder="cth: Budi" oninput="setProcessCustomerName(this.value)">
+      </div>
+      <div class="quick-add-search">
+        <input class="search-box" placeholder="Tambah item lain..." style="width:100%" oninput="renderQuickAdd(this.value,'process')">
+        <div class="quick-add-list" id="quickAddList"></div>
+      </div>
+      <div id="opItemsList">
+        ${o.items.map(l=>`
+          <div class="op-item-row">
+            <div>
+              <div class="nm">${esc(l.name)}</div>
+              <div class="pr">${rupiah(l.price)} / pcs</div>
+            </div>
+            <div class="qty-ctrl">
+              <button onclick="processQty('${l.id}',-1)">&minus;</button>
+              <span>${l.qty}</span>
+              <button onclick="processQty('${l.id}',1)">+</button>
+              <button class="remove-x" onclick="processRemove('${l.id}')">&times;</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="discount-row">
+        <div class="form-row">
+          <label>Jenis Diskon</label>
+          <select id="discType" onchange="updateProcessDiscount()">
+            <option value="percent" ${state.processDiscount.type==='percent'?'selected':''}>Persen (%)</option>
+            <option value="fixed" ${state.processDiscount.type==='fixed'?'selected':''}>Nominal (Rp)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Nilai Diskon</label>
+          <input type="number" id="discValue" min="0" value="${state.processDiscount.value}" oninput="updateProcessDiscount()">
+        </div>
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label>Tipe Pesanan</label>
+          <select onchange="setProcessOrderType(this.value)">
+            ${ORDER_TYPES.map(t=>`<option value="${t}" ${state.processOrderType===t?'selected':''}>${t}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Metode Pembayaran</label>
+          <select onchange="setProcessPaymentMethod(this.value)">
+            ${PAYMENT_METHODS.map(p=>`<option value="${p}" ${state.processPaymentMethod===p?'selected':''}>${p}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="totals-row"><span>Subtotal</span><span>${rupiah(subtotal)}</span></div>
+        <div class="totals-row"><span>Diskon</span><span>-${rupiah(discAmt)}</span></div>
+        <div class="totals-row grand"><span>Total Bayar</span><span>${rupiah(total)}</span></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-mini danger" onclick="cancelPendingOrder()">${isDone?'Hapus Transaksi':'Batalkan Pesanan'}</button>
+        <button class="btn-mini primary" onclick="finalizeProcessOrder()" style="flex:2;">${isDone?'Simpan Perubahan':'Selesaikan &amp; Cetak Struk'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function setProcessOrderType(v){ state.processOrderType=v; }
+function setProcessPaymentMethod(v){ state.processPaymentMethod=v; }
+function setProcessCustomerName(v){ state.processCustomerName=v; }
+function calcDiscount(subtotal, disc){
+  if(!disc || !disc.value) return 0;
+  if(disc.type==='percent') return Math.min(subtotal * (disc.value/100), subtotal);
+  return Math.min(disc.value, subtotal);
+}
+function processQty(id,delta){
+  const o = state.orders.find(x=>x.id===state.processingOrderId);
+  const line = o.items.find(l=>l.id===id);
+  if(!line) return;
+  line.qty += delta;
+  if(line.qty<=0) o.items = o.items.filter(l=>l.id!==id);
+  recalcOrder(o);
+  renderProcessModal();
+}
+function processRemove(id){
+  const o = state.orders.find(x=>x.id===state.processingOrderId);
+  o.items = o.items.filter(l=>l.id!==id);
+  recalcOrder(o);
+  renderProcessModal();
+}
+function renderQuickAdd(q,mode){
+  const list = document.getElementById('quickAddList');
+  if(!q){ list.innerHTML=''; return; }
+  const results = state.menu.filter(m=>m.available && m.name.toLowerCase().includes(q.toLowerCase())).slice(0,6);
+  list.innerHTML = results.map(m=>`
+    <div class="qa-item">
+      <span>${esc(m.name)} &middot; ${rupiah(m.price)}</span>
+      <button onclick="${mode==='process'?`quickAddToProcess('${m.id}')`:`quickAddToPos('${m.id}')`}">Tambah</button>
+    </div>
+  `).join('') || `<div class="qa-item"><span>Tidak ditemukan</span></div>`;
+}
+function quickAddToProcess(id){
+  const o = state.orders.find(x=>x.id===state.processingOrderId);
+  const m = findMenu(id);
+  const existing = o.items.find(l=>l.id===id);
+  if(existing) existing.qty++;
+  else o.items.push({id:m.id,name:m.name,price:m.price,qty:1});
+  recalcOrder(o);
+  renderProcessModal();
+}
+function updateProcessDiscount(){
+  const type = document.getElementById('discType').value;
+  const value = parseFloat(document.getElementById('discValue').value)||0;
+  state.processDiscount = {type,value};
+  const o = state.orders.find(x=>x.id===state.processingOrderId);
+  o.discount = state.processDiscount;
+  recalcOrder(o);
+  keepFocus(renderProcessModal);
+}
+function recalcOrder(o){
+  o.subtotal = o.items.reduce((s,l)=>s+l.price*l.qty,0);
+  o.discountAmount = calcDiscount(o.subtotal, o.discount);
+  o.total = Math.max(o.subtotal - o.discountAmount, 0);
+}
+function closeProcessModal(){
+  state.processingOrderId = null;
+  document.getElementById('modalRoot').innerHTML = '';
+}
+function cancelPendingOrder(){
+  const o = state.orders.find(x=>x.id===state.processingOrderId);
+  const isDone = o && o.status==='selesai';
+  const msg = isDone ? 'Hapus transaksi ini? Data tidak bisa dikembalikan.' : 'Batalkan pesanan ini?';
+  if(!confirm(msg)) return;
+  const idToDelete = state.processingOrderId;
+  state.orders = state.orders.filter(o=>o.id!==idToDelete);
+  closeProcessModal();
+  render();
+  toast(isDone ? 'Transaksi dihapus' : 'Pesanan dibatalkan');
+  if(firestoreReady){
+    db.collection('orders').doc(idToDelete).delete().catch(err=>console.error(err));
+  }
+}
+function finalizeProcessOrder(){
+  const o = state.orders.find(x=>x.id===state.processingOrderId);
+  if(o.items.length===0){ toast('Item pesanan kosong'); return; }
+  const wasDone = o.status==='selesai';
+  o.customerName = (state.processCustomerName||'').trim() || '-';
+  recalcOrder(o);
+  o.paymentMethod = state.processPaymentMethod;
+  o.orderType = state.processOrderType;
+  if(!wasDone){
+    o.status = 'selesai';
+    o.processedBy = activeKasirName();
+    o.shift = state.currentShift;
+    o.finishedAt = new Date().toISOString();
+  }
+  closeProcessModal();
+  render();
+  showReceipt(o.id,'pembayaran');
+  toast(wasDone ? 'Perubahan disimpan: ' + o.id : 'Transaksi selesai: ' + o.id);
+  if(firestoreReady){
+    db.collection('orders').doc(o.id).set(o).catch(err=>{ console.error(err); toast('Gagal sinkron transaksi ke server'); });
+  }
+}
+
+/* --- Kasir: manual new order (walk-in) --- */
+function renderKasirBaru(){
+  return `
+  <div class="customer-layout">
+    <div>
+      <div class="filter-row" id="posFilterRow"></div>
+      <div class="menu-grid" id="posMenuGrid"></div>
+    </div>
+    <div class="side-card">
+      <h3>&#128712; Pesanan Baru (Walk-in)</h3>
+      <div id="posCartBody"></div>
+    </div>
+  </div>`;
+}
+let posFilter = {cat:'all', q:''};
+function renderPosFilterAndGrid(){
+  const row = document.getElementById('posFilterRow');
+  const grid = document.getElementById('posMenuGrid');
+  if(!row || !grid) return;
+  let html = `<input class="search-box" placeholder="Cari menu..." oninput="onPosSearch(this.value)" value="${esc(posFilter.q)}">`;
+  html += `<button class="cat-chip ${posFilter.cat==='all'?'active':''}" onclick="setPosCat('all')">Semua</button>`;
+  state.categories.forEach(c=>{ html += `<button class="cat-chip ${posFilter.cat===c?'active':''}" onclick="setPosCat('${esc(c)}')">${esc(c)}</button>`; });
+  row.innerHTML = html;
+  let items = state.menu.filter(m=>{
+    const matchCat = posFilter.cat==='all' || m.category===posFilter.cat;
+    const matchQ = m.name.toLowerCase().includes(posFilter.q.toLowerCase());
+    return matchCat && matchQ;
+  });
+  grid.innerHTML = items.map(m=>`
+    <div class="menu-card ${!m.available?'unavailable':''}">
+      ${!m.available?'<div class="soldout">Habis</div>':''}
+      <div class="img-wrap"><img src="${m.image || svgPlaceholder(m.name, CAT_COLORS[m.category])}" alt="${esc(m.name)}"></div>
+      <div class="body">
+        <span class="cat-label">${esc(m.category)}</span>
+        <h3>${esc(m.name)}</h3>
+        <div class="price">${rupiah(m.price)}</div>
+        <button class="addbtn" ${!m.available?'disabled':''} onclick="addToPosCart('${m.id}')">${m.available?'+ Tambah':'Habis'}</button>
+      </div>
+    </div>
+  `).join('') || `<div class="empty-note">Menu tidak ditemukan.</div>`;
+}
+function onPosSearch(v){ posFilter.q=v; renderPosFilterAndGrid(); }
+function setPosCat(c){ posFilter.cat=c; renderPosFilterAndGrid(); }
+function addToPosCart(id){
+  const existing = state.posCart.find(c=>c.id===id);
+  if(existing) existing.qty++;
+  else state.posCart.push({id, qty:1});
+  renderPosCart();
+}
+function quickAddToPos(id){ addToPosCart(id); }
+function renderPosCart(){
+  renderPosFilterAndGrid();
+  const body = document.getElementById('posCartBody');
+  if(!body) return;
+  const lines = cartLines(state.posCart);
+  const subtotal = cartSubtotal(state.posCart);
+  const discAmt = calcDiscount(subtotal, state.posDiscount);
+  const total = Math.max(subtotal-discAmt,0);
+  if(lines.length===0){
+    body.innerHTML = `<div class="cart-empty">Belum ada item. Pilih menu di kiri.</div>`;
+    return;
+  }
+  body.innerHTML = lines.map(l=>`
+    <div class="cart-item">
+      <div><div class="ci-name">${esc(l.name)}</div><div class="ci-price">${rupiah(l.price)} / pcs</div></div>
+      <div class="qty-ctrl">
+        <button onclick="changePosQty('${l.id}',-1)">&minus;</button>
+        <span>${l.qty}</span>
+        <button onclick="changePosQty('${l.id}',1)">+</button>
+        <button class="remove-x" onclick="removePosItem('${l.id}')">&times;</button>
+      </div>
+    </div>
+  `).join('') + `
+    <div class="form-row">
+      <label>Nama Pelanggan (opsional)</label>
+      <input value="${esc(state.posCustomerName)}" placeholder="cth: Budi" oninput="onPosCustomerNameInput(this.value)">
+    </div>
+    <div class="form-2col">
+      <div class="form-row">
+        <label>Tipe Pesanan</label>
+        <select onchange="setPosOrderType(this.value)">
+          ${ORDER_TYPES.map(t=>`<option value="${t}" ${state.posOrderType===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Metode Pembayaran</label>
+        <select onchange="setPosPaymentMethod(this.value)">
+          ${PAYMENT_METHODS.map(p=>`<option value="${p}" ${state.posPaymentMethod===p?'selected':''}>${p}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="discount-row">
+      <div class="form-row">
+        <label>Diskon</label>
+        <select id="posDiscType" onchange="updatePosDiscountType(this.value)">
+          <option value="percent" ${state.posDiscount.type==='percent'?'selected':''}>%</option>
+          <option value="fixed" ${state.posDiscount.type==='fixed'?'selected':''}>Rp</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Nilai</label>
+        <input type="number" id="posDiscValue" min="0" value="${state.posDiscount.value}" oninput="updatePosDiscountValue(this.value)">
+      </div>
+    </div>
+    <div class="totals-row"><span>Subtotal</span><span>${rupiah(subtotal)}</span></div>
+    <div class="totals-row"><span>Diskon</span><span>-${rupiah(discAmt)}</span></div>
+    <div class="totals-row grand"><span>Total</span><span>${rupiah(total)}</span></div>
+    <button class="btn-block btn-primary" onclick="finalizePosOrder()">Selesaikan &amp; Cetak Struk</button>
+    <button class="btn-block btn-secondary" onclick="clearPosCart()">Kosongkan</button>
+  `;
+}
+function changePosQty(id,delta){
+  const item = state.posCart.find(c=>c.id===id);
+  if(!item) return;
+  item.qty+=delta;
+  if(item.qty<=0) state.posCart = state.posCart.filter(c=>c.id!==id);
+  renderPosCart();
+}
+function removePosItem(id){ state.posCart = state.posCart.filter(c=>c.id!==id); renderPosCart(); }
+function clearPosCart(){ state.posCart=[]; state.posDiscount={type:'percent',value:0}; state.posCustomerName=''; state.posOrderType='Dine In'; state.posPaymentMethod='Tunai'; renderPosCart(); }
+function onPosCustomerNameInput(v){ state.posCustomerName=v; }
+function setPosOrderType(v){ state.posOrderType=v; }
+function setPosPaymentMethod(v){ state.posPaymentMethod=v; }
+function updatePosDiscountType(v){ state.posDiscount.type=v; keepFocus(renderPosCart); }
+function updatePosDiscountValue(v){ state.posDiscount.value=parseFloat(v)||0; keepFocus(renderPosCart); }
+async function finalizePosOrder(){
+  if(state.posCart.length===0){ toast('Belum ada item'); return; }
+  const lines = cartLines(state.posCart);
+  const subtotal = cartSubtotal(state.posCart);
+  const discAmt = calcDiscount(subtotal, state.posDiscount);
+  const total = Math.max(subtotal-discAmt,0);
+  const order = {
+    id: await nextOrderId(),
+    status:'selesai',
+    source:'kasir',
+    items: lines,
+    discount:{...state.posDiscount},
+    subtotal, discountAmount:discAmt, total,
+    createdAt: new Date().toISOString(),
+    finishedAt: new Date().toISOString(),
+    processedBy: activeKasirName(),
+    shift: state.currentShift,
+    customerName: state.posCustomerName.trim() || '-',
+    orderType: state.posOrderType,
+    paymentMethod: state.posPaymentMethod
+  };
+  state.orders.unshift(order);
+  clearPosCart();
+  render();
+  showReceipt(order.id,'pembayaran');
+  toast('Transaksi selesai: ' + order.id);
+  if(firestoreReady){
+    db.collection('orders').doc(order.id).set(order).catch(err=>{ console.error(err); toast('Gagal sinkron transaksi ke server'); });
+  }
+}
+
+/* ======================= OWNER VIEW ======================= */
+function viewOwner(){
+  if(!guard('owner')) return '';
+  const totalOmzet = state.orders.filter(o=>o.status==='selesai').reduce((s,o)=>s+o.total,0);
+  const totalTrx = state.orders.filter(o=>o.status==='selesai').length;
+  const totalDiskon = state.orders.filter(o=>o.status==='selesai').reduce((s,o)=>s+o.discountAmount,0);
+  return `
+  <div class="dash-header">
+    <h2>Dashboard Owner</h2>
+    <span class="role-tag">${esc(state.currentUser.name)}</span>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="label">Total Omzet</div><div class="value">${rupiah(totalOmzet)}</div></div>
+    <div class="stat-card"><div class="label">Total Transaksi</div><div class="value">${totalTrx}</div></div>
+    <div class="stat-card"><div class="label">Total Diskon</div><div class="value">${rupiah(totalDiskon)}</div></div>
+    <div class="stat-card"><div class="label">Jumlah Menu</div><div class="value">${state.menu.length}</div></div>
+  </div>
+  <div class="tabbar">
+    <button class="tabbtn ${state.ownerTab==='menu'?'active':''}" onclick="setOwnerTab('menu')">Kelola Menu</button>
+    <button class="tabbtn ${state.ownerTab==='laporan'?'active':''}" onclick="setOwnerTab('laporan')">Laporan Penjualan</button>
+    <button class="tabbtn ${state.ownerTab==='rekap'?'active':''}" onclick="setOwnerTab('rekap')">Rekap Harian &amp; Shift</button>
+  </div>
+  <div id="ownerBody"></div>
+  `;
+}
+function setOwnerTab(t){ state.ownerTab=t; render(); }
+function setOpenTime(v){ state.settings.openTime=v; render(); toast('Jam buka diperbarui'); persistMeta(); }
+function setCloseTime(v){ state.settings.closeTime=v; render(); toast('Jam tutup diperbarui'); persistMeta(); }
+function setWifiName(v){ state.settings.wifiName=v; toast('Nama WiFi diperbarui'); persistMeta(); }
+function setWifiPassword(v){ state.settings.wifiPassword=v; toast('Password WiFi diperbarui'); persistMeta(); }
+function setContactInfo(v){ state.settings.contactInfo=v; toast('Kontak diperbarui'); persistMeta(); }
+function renderOwnerBody(){
+  const el = document.getElementById('ownerBody');
+  if(!el) return;
+  if(state.ownerTab==='menu') el.innerHTML = renderOwnerMenu();
+  else if(state.ownerTab==='rekap') el.innerHTML = renderOwnerRekap();
+  else el.innerHTML = renderOwnerLaporan();
+}
+function renderOwnerMenu(){
+  return `
+  <div class="card-panel">
+    <h3>Jam Operasional</h3>
+    <div class="form-2col">
+      <div class="form-row"><label>Jam Buka</label><input type="time" value="${state.settings.openTime}" onchange="setOpenTime(this.value)"></div>
+      <div class="form-row"><label>Jam Tutup</label><input type="time" value="${state.settings.closeTime}" onchange="setCloseTime(this.value)"></div>
+    </div>
+  </div>
+  <div class="card-panel">
+    <h3>Informasi Struk</h3>
+    <div class="form-2col">
+      <div class="form-row"><label>Nama WiFi</label><input type="text" placeholder="cth. AgbanaCoffee-Guest" value="${esc(state.settings.wifiName)}" onchange="setWifiName(this.value)"></div>
+      <div class="form-row"><label>Password WiFi</label><input type="text" placeholder="cth. kopi12345" value="${esc(state.settings.wifiPassword)}" onchange="setWifiPassword(this.value)"></div>
+    </div>
+    <div class="form-row"><label>Kritik &amp; Saran (hubungi)</label><input type="text" placeholder="cth. WA 0812-3456-7890 / IG @agbanacoffee" value="${esc(state.settings.contactInfo)}" onchange="setContactInfo(this.value)"></div>
+  </div>
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">Daftar Menu</h3>
+      <button class="btn-mini primary" onclick="openMenuForm(null)">+ Tambah Menu</button>
+    </div>
+    <table class="data-table">
+      <thead><tr><th></th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      ${state.menu.map(m=>`
+        <tr>
+          <td><img src="${m.image || svgPlaceholder(m.name, CAT_COLORS[m.category])}" style="width:44px;height:36px;object-fit:cover;border-radius:6px;"></td>
+          <td>${esc(m.name)}</td>
+          <td>${esc(m.category)}</td>
+          <td>${rupiah(m.price)}</td>
+          <td>${m.available?'<span class="badge done">Tersedia</span>':'<span class="badge pending">Habis</span>'}</td>
+          <td>
+            <button class="btn-mini" onclick="openMenuForm('${m.id}')">Edit</button>
+            <button class="btn-mini danger" onclick="deleteMenuItem('${m.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+function openMenuForm(id){
+  state.editingMenuId = id;
+  const m = id ? findMenu(id) : {name:'',price:'',category:state.categories[0],desc:'',image:'',available:true};
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="modal-overlay" onclick="if(event.target===this) closeMenuForm()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeMenuForm()">&times;</button>
+      <h3>${id?'Edit Menu':'Tambah Menu Baru'}</h3>
+      <div class="img-preview" id="imgPreview">
+        <img src="${m.image || svgPlaceholder(m.name||'?', '#8A7A64')}" id="imgPreviewTag">
+      </div>
+      <div class="form-row">
+        <label>Unggah Gambar</label>
+        <input type="file" accept="image/*" onchange="onMenuImagePick(event)">
+      </div>
+      <div class="form-row">
+        <label>Nama Menu</label>
+        <input id="mfName" value="${esc(m.name)}" placeholder="cth: Kopi Susu Gula Aren">
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label>Harga (Rp)</label>
+          <input type="number" id="mfPrice" value="${m.price}" min="0">
+        </div>
+        <div class="form-row">
+          <label>Kategori</label>
+          <select id="mfCategory">
+            ${state.categories.map(c=>`<option value="${esc(c)}" ${m.category===c?'selected':''}>${esc(c)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Kategori Baru (opsional)</label>
+        <input id="mfNewCategory" placeholder="Ketik untuk menambah kategori baru">
+      </div>
+      <div class="form-row">
+        <label>Deskripsi</label>
+        <textarea id="mfDesc" placeholder="Deskripsi singkat menu">${esc(m.desc||'')}</textarea>
+      </div>
+      <div class="form-row">
+        <label><input type="checkbox" id="mfAvailable" ${m.available?'checked':''} style="width:auto;"> Tersedia / bisa dipesan</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-mini" onclick="closeMenuForm()" style="flex:1;">Batal</button>
+        <button class="btn-mini primary" onclick="saveMenuItem()" style="flex:2;">Simpan Menu</button>
+      </div>
+    </div>
+  </div>`;
+  window.__mfImageData = m.image || '';
+}
+function onMenuImagePick(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    window.__mfImageData = e.target.result;
+    document.getElementById('imgPreviewTag').src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function closeMenuForm(){
+  state.editingMenuId = null;
+  document.getElementById('modalRoot').innerHTML = '';
+}
+function saveMenuItem(){
+  const name = document.getElementById('mfName').value.trim();
+  const price = parseFloat(document.getElementById('mfPrice').value)||0;
+  let category = document.getElementById('mfCategory').value;
+  const newCat = document.getElementById('mfNewCategory').value.trim();
+  const desc = document.getElementById('mfDesc').value.trim();
+  const available = document.getElementById('mfAvailable').checked;
+  if(!name){ toast('Nama menu wajib diisi'); return; }
+  let categoryAdded = false;
+  if(newCat){
+    category = newCat;
+    if(!state.categories.includes(newCat)){ state.categories.push(newCat); categoryAdded = true; }
+  }
+  const image = window.__mfImageData || '';
+  let savedItem;
+  if(state.editingMenuId){
+    const m = findMenu(state.editingMenuId);
+    Object.assign(m,{name,price,category,desc,available,image});
+    savedItem = m;
+    toast('Menu diperbarui');
+  } else {
+    savedItem = {id:'m'+Date.now(), name,price,category,desc,available,image};
+    state.menu.push(savedItem);
+    toast('Menu ditambahkan');
+  }
+  closeMenuForm();
+  render();
+  if(firestoreReady){
+    db.collection('menu').doc(savedItem.id).set(savedItem).catch(err=>{ console.error(err); toast('Gagal sinkron menu ke server'); });
+  }
+  if(categoryAdded) persistMeta();
+}
+function deleteMenuItem(id){
+  if(!confirm('Hapus menu ini?')) return;
+  state.menu = state.menu.filter(m=>m.id!==id);
+  render();
+  toast('Menu dihapus');
+  if(firestoreReady){
+    db.collection('menu').doc(id).delete().catch(err=>console.error(err));
+  }
+}
+
+function renderOwnerLaporan(){
+  const done = state.orders.filter(o=>o.status==='selesai').filter(o=>{
+    if(!state.reportFrom && !state.reportTo) return true;
+    const d = new Date(o.createdAt).toISOString().slice(0,10);
+    if(state.reportFrom && d < state.reportFrom) return false;
+    if(state.reportTo && d > state.reportTo) return false;
+    return true;
+  });
+  const omzet = done.reduce((s,o)=>s+o.total,0);
+  const diskon = done.reduce((s,o)=>s+o.discountAmount,0);
+  return `
+  <div class="card-panel">
+    <h3>Filter Tanggal</h3>
+    <div class="form-2col">
+      <div class="form-row"><label>Dari</label><input type="date" value="${state.reportFrom}" onchange="setReportFrom(this.value)"></div>
+      <div class="form-row"><label>Sampai</label><input type="date" value="${state.reportTo}" onchange="setReportTo(this.value)"></div>
+    </div>
+  </div>
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h3 style="margin:0;">Laporan Transaksi (${done.length})</h3>
+      <button class="btn-mini primary" onclick="downloadReportPDF()">Unduh Laporan (PDF)</button>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>No. Order</th><th>Waktu</th><th>Pelanggan</th><th>Tipe</th><th>Bayar</th><th>Kasir</th><th>Shift</th><th>Subtotal</th><th>Diskon</th><th>Total</th><th></th></tr></thead>
+      <tbody>
+      ${done.length===0?`<tr><td colspan="11" class="empty-note">Belum ada transaksi pada rentang ini.</td></tr>`:done.map(o=>`
+        <tr>
+          <td>${o.id}</td>
+          <td>${fmtDate(o.createdAt)}</td>
+          <td>${esc(o.customerName||'-')}</td>
+          <td>${esc(o.orderType||'-')}</td>
+          <td>${esc(o.paymentMethod||'-')}</td>
+          <td>${esc(o.processedBy||'-')}</td>
+          <td>${esc(o.shift||'-')}</td>
+          <td>${rupiah(o.subtotal)}</td>
+          <td>${rupiah(o.discountAmount)}</td>
+          <td>${rupiah(o.total)}</td>
+          <td>
+            <button class="btn-mini" onclick="showReceipt('${o.id}','pembayaran')">Cetak</button>
+            <button class="btn-mini danger" onclick="deleteOrder('${o.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('')}
+      </tbody>
+      ${done.length>0?`<tfoot><tr style="font-weight:700;"><td colspan="8">Total</td><td>${rupiah(diskon)}</td><td>${rupiah(omzet)}</td><td></td></tr></tfoot>`:''}
+    </table>
+  </div>`;
+}
+function setReportFrom(v){ state.reportFrom=v; render(); }
+function setReportTo(v){ state.reportTo=v; render(); }
+function downloadReportPDF(){
+  const done = state.orders.filter(o=>o.status==='selesai').filter(o=>{
+    if(!state.reportFrom && !state.reportTo) return true;
+    const d = new Date(o.createdAt).toISOString().slice(0,10);
+    if(state.reportFrom && d < state.reportFrom) return false;
+    if(state.reportTo && d > state.reportTo) return false;
+    return true;
+  });
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+  let y = 16;
+  doc.setFont('courier','bold'); doc.setFontSize(14);
+  doc.text('AGBANA COFFEE CO. - LAPORAN PENJUALAN', 12, y); y+=7;
+  doc.setFont('courier','normal'); doc.setFontSize(9);
+  doc.text('Periode: ' + (state.reportFrom||'Semua') + ' s/d ' + (state.reportTo||'Semua'), 12, y); y+=7;
+  doc.text('No.Order   Waktu           Pelanggan   Tipe       Bayar      Kasir      Shift    Subtotal  Diskon   Total', 12, y); y+=2;
+  doc.line(12,y,285,y); y+=5;
+  let omzet=0, diskon=0;
+  done.forEach(o=>{
+    if(y>195){ doc.addPage(); y=16; }
+    const line = `${o.id.padEnd(10)} ${fmtDate(o.createdAt).padEnd(15)} ${(o.customerName||'-').slice(0,10).padEnd(11)} ${(o.orderType||'-').slice(0,10).padEnd(10)} ${(o.paymentMethod||'-').slice(0,10).padEnd(10)} ${(o.processedBy||'-').slice(0,10).padEnd(10)} ${(o.shift||'-').padEnd(8)} ${String(o.subtotal).padEnd(9)} ${String(o.discountAmount).padEnd(8)} ${o.total}`;
+    doc.text(line,12,y); y+=6;
+    omzet+=o.total; diskon+=o.discountAmount;
+  });
+  y+=3; doc.line(12,y,285,y); y+=6;
+  doc.setFont('courier','bold');
+  doc.text('Total Diskon: ' + rupiah(diskon), 12, y); y+=6;
+  doc.text('Total Omzet: ' + rupiah(omzet), 12, y);
+  doc.save('laporan-agbana-coffee-co.pdf');
+  toast('Laporan diunduh');
+}
+
+function setRekapFrom(v){ state.ownerRekapFrom=v; render(); }
+function setRekapTo(v){ state.ownerRekapTo=v; render(); }
+function getRekapFilteredOrders(){
+  return state.orders.filter(o=>o.status==='selesai').filter(o=>{
+    if(!state.ownerRekapFrom && !state.ownerRekapTo) return true;
+    const d = new Date(o.createdAt).toISOString().slice(0,10);
+    if(state.ownerRekapFrom && d < state.ownerRekapFrom) return false;
+    if(state.ownerRekapTo && d > state.ownerRekapTo) return false;
+    return true;
+  });
+}
+function buildRekapGroups(){
+  const done = getRekapFilteredOrders();
+  const groups = {}; // key: date|shift
+  done.forEach(o=>{
+    const date = new Date(o.createdAt).toISOString().slice(0,10);
+    const shift = o.shift || 'Tanpa Shift';
+    const key = date + '|' + shift;
+    if(!groups[key]) groups[key] = {date, shift, count:0, subtotal:0, discount:0, total:0};
+    groups[key].count++;
+    groups[key].subtotal += o.subtotal;
+    groups[key].discount += o.discountAmount;
+    groups[key].total += o.total;
+  });
+  return Object.values(groups).sort((a,b)=> a.date===b.date ? a.shift.localeCompare(b.shift) : (a.date<b.date?1:-1));
+}
+function renderOwnerRekap(){
+  const groups = buildRekapGroups();
+  const grandTotal = groups.reduce((s,g)=>s+g.total,0);
+  const grandCount = groups.reduce((s,g)=>s+g.count,0);
+  return `
+  <div class="card-panel">
+    <h3>Filter Tanggal</h3>
+    <div class="form-2col">
+      <div class="form-row"><label>Dari</label><input type="date" value="${state.ownerRekapFrom}" onchange="setRekapFrom(this.value)"></div>
+      <div class="form-row"><label>Sampai</label><input type="date" value="${state.ownerRekapTo}" onchange="setRekapTo(this.value)"></div>
+    </div>
+  </div>
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h3 style="margin:0;">Rekap Penjualan per Hari &amp; Shift</h3>
+      <button class="btn-mini primary" onclick="downloadRekapPDF()">Unduh Rekap (PDF)</button>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Tanggal</th><th>Shift</th><th>Jml Transaksi</th><th>Subtotal</th><th>Diskon</th><th>Total</th></tr></thead>
+      <tbody>
+      ${groups.length===0?`<tr><td colspan="6" class="empty-note">Belum ada transaksi pada rentang ini.</td></tr>`:groups.map(g=>`
+        <tr>
+          <td>${g.date.split('-').reverse().join('/')}</td>
+          <td>${esc(g.shift)}</td>
+          <td>${g.count}</td>
+          <td>${rupiah(g.subtotal)}</td>
+          <td>${rupiah(g.discount)}</td>
+          <td>${rupiah(g.total)}</td>
+        </tr>
+      `).join('')}
+      </tbody>
+      ${groups.length>0?`<tfoot><tr style="font-weight:700;"><td colspan="2">Total</td><td>${grandCount}</td><td></td><td></td><td>${rupiah(grandTotal)}</td></tr></tfoot>`:''}
+    </table>
+  </div>`;
+}
+function downloadRekapPDF(){
+  const groups = buildRekapGroups();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'mm',format:'a4'});
+  let y = 18;
+  doc.setFont('courier','bold'); doc.setFontSize(14);
+  doc.text('AGBANA COFFEE CO. - REKAP PER HARI & SHIFT', 15, y); y+=7;
+  doc.setFont('courier','normal'); doc.setFontSize(10);
+  doc.text('Periode: ' + (state.ownerRekapFrom||'Semua') + ' s/d ' + (state.ownerRekapTo||'Semua'), 15, y); y+=8;
+  doc.text('Tanggal      Shift      Jml Transaksi   Subtotal     Diskon      Total', 15, y); y+=2;
+  doc.line(15,y,195,y); y+=5;
+  let grandTotal=0, grandCount=0;
+  groups.forEach(g=>{
+    if(y>280){ doc.addPage(); y=18; }
+    const tgl = g.date.split('-').reverse().join('/');
+    const line = `${tgl.padEnd(12)} ${g.shift.padEnd(10)} ${String(g.count).padEnd(15)} ${String(g.subtotal).padEnd(12)} ${String(g.discount).padEnd(11)} ${g.total}`;
+    doc.text(line,15,y); y+=6;
+    grandTotal += g.total; grandCount += g.count;
+  });
+  y+=3; doc.line(15,y,195,y); y+=6;
+  doc.setFont('courier','bold');
+  doc.text('Total Transaksi: ' + grandCount, 15, y); y+=6;
+  doc.text('Total Omzet: ' + rupiah(grandTotal), 15, y);
+  doc.save('rekap-harian-shift-agbana-coffee-co.pdf');
+  toast('Rekap diunduh');
+}
+
+/* ======================= RECEIPT ======================= */
+function padLine(label, value, width){
+  width = width||30;
+  const l = String(label);
+  const v = String(value);
+  const spaces = Math.max(width - l.length - v.length, 1);
+  return l + ' '.repeat(spaces) + v;
+}
+function buildReceiptLines(order, kind){
+  const W = 32;
+  const line = '-'.repeat(W);
+  const dline = '='.repeat(W);
+  const centered = s => {
+    const pad = Math.max(Math.floor((W - s.length)/2),0);
+    return ' '.repeat(pad) + s;
+  };
+  let L = [];
+  L.push(dline);
+  L.push(centered('AGBANA COFFEE CO.'));
+  L.push(centered('Kopi & Teman Kerja Anda'));
+  L.push(dline);
+  L.push('No. Order : ' + order.id);
+  L.push('Tanggal   : ' + fmtDate(order.createdAt));
+  L.push('Jenis     : ' + (kind==='pesanan' ? 'STRUK PESANAN' : 'STRUK PEMBAYARAN'));
+  if(order.customerName && order.customerName!=='-') L.push('Pelanggan : ' + order.customerName);
+  if(order.orderType) L.push('Tipe      : ' + order.orderType);
+  if(order.processedBy) L.push('Kasir     : ' + order.processedBy);
+  if(order.shift) L.push('Shift     : ' + order.shift);
+  L.push(line);
+  order.items.forEach(it=>{
+    L.push(it.name);
+    const sub = it.price*it.qty;
+    L.push(padLine('  ' + it.qty + ' x ' + it.price.toLocaleString('id-ID'), sub.toLocaleString('id-ID'), W));
+  });
+  L.push(line);
+  L.push(padLine('Subtotal', order.subtotal.toLocaleString('id-ID'), W));
+  if(order.discountAmount>0){
+    const dtxt = order.discount.type==='percent' ? `Diskon (${order.discount.value}%)` : 'Diskon';
+    L.push(padLine(dtxt, '-'+order.discountAmount.toLocaleString('id-ID'), W));
+  }
+  L.push(line);
+  L.push(padLine('TOTAL', order.total.toLocaleString('id-ID'), W));
+  if(order.paymentMethod) L.push(padLine('Bayar', order.paymentMethod, W));
+  L.push(dline);
+  if(kind==='pesanan'){
+    L.push(centered('Tunjukkan struk ini'));
+    L.push(centered('ke kasir untuk membayar'));
+  } else {
+    L.push(centered('Terima kasih atas kunjungan Anda'));
+    L.push(centered('Sampai jumpa kembali'));
+  }
+  const { wifiName, wifiPassword, contactInfo } = state.settings;
+  if(wifiName || wifiPassword || contactInfo){
+    L.push(line);
+    if(wifiName) L.push('WiFi      : ' + wifiName);
+    if(wifiPassword) L.push('Password  : ' + wifiPassword);
+    if(contactInfo){
+      L.push('Kritik & Saran hubungi:');
+      L.push(contactInfo);
+    }
+  }
+  L.push(dline);
+  return L;
+}
+function showReceipt(orderId, kind){
+  const o = state.orders.find(x=>x.id===orderId);
+  if(!o) return;
+  const lines = buildReceiptLines(o, kind);
+  state.lastReceipt = {order:o, kind, lines};
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="modal-overlay" onclick="if(event.target===this) closeReceiptModal()">
+    <div class="modal-box" style="max-width:400px;">
+      <button class="modal-close" onclick="closeReceiptModal()">&times;</button>
+      <h3 style="text-align:center;">${kind==='pesanan'?'Struk Pesanan':'Struk Pembayaran'}</h3>
+      <div class="receipt-pre">${esc(lines.join('\\n'))}</div>
+      <div class="receipt-actions">
+        <button class="btn-mini" onclick="printReceipt()">&#128424; Cetak</button>
+        <button class="btn-mini" onclick="downloadReceiptJPG()">&#128247; Unduh JPG</button>
+        <button class="btn-mini primary" onclick="downloadReceiptPDF()">&#11015; Unduh PDF</button>
+      </div>
+    </div>
+  </div>`;
+}
+function closeReceiptModal(){ document.getElementById('modalRoot').innerHTML=''; state.lastReceipt=null; }
+function printReceipt(){
+  if(!state.lastReceipt) return;
+  const text = state.lastReceipt.lines.join('\n');
+  const w = window.open('', '_blank', 'width=380,height=600');
+  w.document.write(`<!DOCTYPE html><html><head><title>${state.lastReceipt.order.id}</title>
+  <style>
+    body{font-family:'Courier New',monospace;font-size:12.5px;white-space:pre;padding:14px;}
+    @media print{ body{padding:0;} }
+  </style></head><body>${esc(text)}</body></html>`);
+  w.document.close();
+  w.focus();
+  setTimeout(()=>{ w.print(); }, 250);
+}
+function downloadReceiptPDF(){
+  if(!state.lastReceipt) return;
+  const { jsPDF } = window.jspdf;
+  const lines = state.lastReceipt.lines;
+  const lineHeight = 5;
+  const marginTop = 8;
+  const height = marginTop*2 + lines.length*lineHeight;
+  const doc = new jsPDF({unit:'mm', format:[80, Math.max(height,60)]});
+  doc.setFont('courier','normal');
+  doc.setFontSize(9.5);
+  let y = marginTop;
+  lines.forEach(l=>{
+    doc.text(l, 5, y);
+    y += lineHeight;
+  });
+  doc.save('struk-' + state.lastReceipt.order.id + '.pdf');
+  toast('Struk diunduh');
+}
+function downloadReceiptJPG(){
+  if(!state.lastReceipt) return;
+  if(document.fonts && document.fonts.load){
+    Promise.all([
+      document.fonts.load('13px "JetBrains Mono"'),
+      document.fonts.load('bold 13px "JetBrains Mono"')
+    ]).then(renderReceiptJPGCanvas).catch(renderReceiptJPGCanvas);
+  } else {
+    renderReceiptJPGCanvas();
+  }
+}
+function renderReceiptJPGCanvas(){
+  const lines = state.lastReceipt.lines;
+  const scale = 3; // render at higher resolution for crisp JPG
+  const fontSize = 13;
+  const lineHeight = 19;
+  const padX = 22;
+  const padTop = 26;
+  const padBottom = 34;
+  const width = 380;
+  const height = padTop + padBottom + lines.length*lineHeight;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width*scale;
+  canvas.height = height*scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // background
+  ctx.fillStyle = '#FBF6EC';
+  ctx.fillRect(0,0,width,height);
+
+  // zigzag bottom edge to mimic a real receipt tear
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#D8C9A8';
+  ctx.lineWidth = 1;
+  ctx.fillRect(0,0,width,height-14);
+  ctx.beginPath();
+  const teeth = 14;
+  const toothW = width/teeth;
+  ctx.moveTo(0,height-14);
+  for(let i=0;i<teeth;i++){
+    const x = i*toothW;
+    ctx.lineTo(x+toothW/2, height-2);
+    ctx.lineTo(x+toothW, height-14);
+  }
+  ctx.lineTo(width,0);
+  ctx.lineTo(0,0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#2B1B12';
+  ctx.font = fontSize + 'px "JetBrains Mono", "Courier New", monospace';
+  ctx.textBaseline = 'top';
+  let y = padTop;
+  lines.forEach(l=>{
+    ctx.fillText(l, padX, y);
+    y += lineHeight;
+  });
+
+  canvas.toBlob(function(blob){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'struk-' + state.lastReceipt.order.id + '.jpg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    toast('Struk JPG diunduh');
+  }, 'image/jpeg', 0.95);
+}
+
+/* ======================= INIT ======================= */
+render();
+initFirestoreSync();
+</script>
+</body>
+</html>
